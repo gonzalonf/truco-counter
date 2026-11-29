@@ -15,7 +15,7 @@ interface BatteryInfo {
 class BatteryManagerClass {
     private battery: BatteryManager | null = null;
     private listeners: Set<(batteryInfo: BatteryInfo) => void> = new Set();
-    private updateInterval: NodeJS.Timeout | null = null;
+    private updateInterval: ReturnType<typeof setInterval> | null = null;
 
     async init(): Promise<boolean> {
         try {
