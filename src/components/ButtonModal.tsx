@@ -1,7 +1,7 @@
 import { createSignal, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
-import { useTranslations } from '../context/language';
+import { useTranslations } from '@context/language';
 
 type MyCallback = () => void;
 

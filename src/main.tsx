@@ -1,9 +1,9 @@
 import { render } from '@solidjs/web';
 
 import App from './App.tsx';
-import './utils/screen-lock.ts';
+import '@utils/screen-lock.ts';
 import './index.css';
-import { LanguageProvider } from './context/language.tsx';
+import { LanguageProvider } from '@context/language.tsx';
 
 render(
     () => (

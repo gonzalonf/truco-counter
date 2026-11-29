@@ -3,18 +3,17 @@ import { FiRotateCcw, FiSettings, FiVolume2, FiVolumeX } from 'solid-icons/fi';
 import { IoTrophyOutline } from 'solid-icons/io';
 import './App.css';
 
-import ConfirmButtonWithModal from './components/ButtonModal';
-import Controls from './components/Controls';
-import PointsVisualizer from './components/PointsVisualizer/PointsVisualizer';
-import GameStageIndicator from './components/GameStageIndicator';
+import ConfirmButtonWithModal from '@components/ButtonModal';
+import Controls from '@components/Controls';
+import PointsVisualizer from '@components/PointsVisualizer/PointsVisualizer';
+import GameStageIndicator from '@components/GameStageIndicator';
+import ButtonModalCustom from '@components/ButtonModaCustom';
+import CustomSwitch from '@components/Switch/Switch';
 
-import { useTranslations } from './context/language';
-import useCachedReducer from './hooks/useCachedReducer';
+import { useTranslations } from '@context/language';
+import useCachedReducer from '@hooks/useCachedReducer';
 import reducer, { AppState, initialData } from './app-reducer';
-import ButtonModalCustom from './components/ButtonModaCustom';
-import { batteryManager } from './utils/battery-manager';
-
-import CustomSwitch from './components/Switch/Switch';
+import { batteryManager } from '@utils/battery-manager';
 
 function App() {
     const [appState, dispatch] = useCachedReducer<AppState>(reducer, initialData, 'appState', true);
@@ -43,8 +42,7 @@ function App() {
     });
 
     // Defensive checks for batterySaver settings
-    const batterySaver = () =>
-        appState().settings.batterySaver || { on: false, autoEnable: true };
+    const batterySaver = () => appState().settings.batterySaver || { on: false, autoEnable: true };
 
     const gameSize = () => appState().settings.gameSize ?? 30;
 
@@ -108,9 +106,7 @@ function App() {
                         <button
                             class="flex min-h-[44px] min-w-[44px] cursor-pointer select-none items-center justify-center rounded-lg border-none bg-transparent p-2 font-bold text-green-100 transition-all duration-150 hover:bg-transparent hover:text-white active:scale-95"
                             onClick={() => dispatch({ type: 'toggle-sound' })}
-                            aria-label={
-                                appState().settings.sound.on ? 'Sound on' : 'Sound off'
-                            }
+                            aria-label={appState().settings.sound.on ? 'Sound on' : 'Sound off'}
                         >
                             <Show
                                 when={appState().settings.sound.on}

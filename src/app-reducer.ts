@@ -1,6 +1,6 @@
-import addUs from './assets/swish_1.mp3';
-import addThem from './assets/swish_2.mp3';
-import subtract from './assets/swish_reverse.mp3';
+import addUs from '@assets/swish_1.mp3';
+import addThem from '@assets/swish_2.mp3';
+import subtract from '@assets/swish_reverse.mp3';
 
 const audios = {
     us: new Audio(addUs),

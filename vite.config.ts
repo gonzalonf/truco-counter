@@ -1,6 +1,7 @@
 import solid from '@solidjs/vite-plugin';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -47,6 +48,17 @@ export default defineConfig({
             },
         }),
     ],
+
+    resolve: {
+        alias: {
+            '@assets': fileURLToPath(new URL('./src/assets', import.meta.url)),
+            '@components': fileURLToPath(new URL('./src/components', import.meta.url)),
+            '@context': fileURLToPath(new URL('./src/context', import.meta.url)),
+            '@hooks': fileURLToPath(new URL('./src/hooks', import.meta.url)),
+            '@i18n': fileURLToPath(new URL('./src/i18n', import.meta.url)),
+            '@utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
+        },
+    },
 
     test: {
         environment: 'jsdom',

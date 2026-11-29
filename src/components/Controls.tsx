@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { FiMinus, FiPlus } from 'solid-icons/fi';
-import { hapticFeedback } from '../utils/haptic-feedback';
+import { hapticFeedback } from '@utils/haptic-feedback';
 
 const Controls = (props: {
     count: number;

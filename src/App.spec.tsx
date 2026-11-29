@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 import MyApp from './App';
-import { LanguageProvider } from './context/language';
+import { LanguageProvider } from '@context/language';
 
 const renderApp = () =>
     render(() => (

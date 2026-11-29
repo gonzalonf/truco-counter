@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'solid-js';
 import type { ParentComponent } from 'solid-js';
 
-import translations from '../i18n/translations.json';
+import translations from '@i18n/translations.json';
 
 export type Translations = typeof translations.en;
 
@@ -12,9 +12,7 @@ export const LanguageProvider: ParentComponent = (props) => {
         ? translations.es
         : translations.en;
 
-    return (
-        <LanguageContext value={currentLanguageTranslations}>{props.children}</LanguageContext>
-    );
+    return <LanguageContext value={currentLanguageTranslations}>{props.children}</LanguageContext>;
 };
 
 export const useTranslations = () => useContext(LanguageContext);

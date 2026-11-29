@@ -2,7 +2,7 @@ import { createSignal, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { FiX } from 'solid-icons/fi';
 
-import { useTranslations } from '../context/language';
+import { useTranslations } from '@context/language';
 
 const ButtonModalCustom = (props: {
     title?: string;

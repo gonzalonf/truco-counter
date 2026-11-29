@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import { useTranslations } from '../context/language';
+import { useTranslations } from '@context/language';
 
 const GameStageIndicator = (props: { points: number; gameSize?: number }) => {
     const translations = useTranslations();
