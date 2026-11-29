@@ -1,0 +1,5 @@
+FIX: Unwanted scroll on mobile
+Adjust styles (dynamic height and responsive sizes)                 
+Settings: change language, volume control                           
+Prevent wide screen on mobile (rotate)                              
+Undo & Redo (time travel)                                           
