@@ -191,21 +191,21 @@ function App() {
                     </ButtonModalCustom>
                 </section>
                 <article class="m-auto grid max-w-md">
-                    <div class="top-left border-b-2 border-r-2 border-white">
+                    <div class="top-left">
                         <div class="card glass mobile-transition rounded-lg p-3">
                             <h2 class="select-none text-3xl font-bold text-green-100">
                                 {translations.us} {/* ✎ ✖ */}
                             </h2>
                         </div>
                     </div>
-                    <div class="top-right border-b-2 border-white">
+                    <div class="top-right">
                         <div class="card glass mobile-transition rounded-lg p-3">
                             <h2 class="select-none text-3xl font-bold text-green-100">
                                 {translations.them} {/* ✎ ✖ */}
                             </h2>
                         </div>
                     </div>
-                    <div class="mid-left border-r-2 border-white">
+                    <div class="mid-left">
                         <GameStageIndicator points={currentPoints().us} gameSize={gameSize()} />
                         <button
                             class="h-full w-full cursor-pointer"
@@ -231,8 +231,8 @@ function App() {
                             />
                         </button>
                     </div>
-                    <section class="bottom bottom-0 left-0 flex w-full flex-wrap content-center justify-center p-4">
-                        <div class="mb-2 flex w-full flex-wrap justify-around gap-2 pb-2">
+                    <section class="bottom bottom-0 left-0 flex w-full flex-wrap content-center justify-center py-4">
+                        <div class="mb-2 flex w-full items-center justify-between gap-2 pb-2">
                             <Controls
                                 ariaLabel="Our points controller"
                                 count={currentPoints().us}
