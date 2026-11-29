@@ -249,9 +249,10 @@ function App() {
                         {/* <button onClick={() => dispatch({type: 'reset', payload: ''})}>Previous</button> */}
                         {/* <button onClick={() => dispatch({type: 'reset', payload: ''})}>Next</button> */}
                         <ConfirmButtonWithModal
+                            disabled={currentPoints().us === 0 && currentPoints().them === 0}
                             callback={() => dispatch({ type: 'reset', payload: '' })}
                         >
-                            <span class="inline-flex select-none items-center gap-1.5 bg-black text-white">
+                            <span class="inline-flex select-none items-center gap-1.5">
                                 <FiRotateCcw size={16} />
                                 {translations.reset}
                             </span>
