@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo, memo } from 'react';
 import * as d3 from 'd3';
 
 type D3Container = d3.Selection<HTMLDivElement, unknown, null, undefined>;
@@ -9,18 +9,35 @@ const padding = 20;
 const strokeWidth = 3;
 const color = '#feecbc';
 
-// square params (dynamic)
-const svgContainerWidth = squareSize + padding * 2 + strokeWidth * 2;
-// const svgContainerHeight = (squareSize + padding * 2 + strokeWidth * 2) * 3;
-const svgContainerHeight = '100%';
+// Battery saver optimized values
+const batterySaverSquareSize = 50;
+const batterySaverPadding = 15;
+const batterySaverStrokeWidth = 2;
+
+// Memoized configuration based on battery saver mode
+const getVisualizationConfig = (batterySaver: boolean) => ({
+    squareSize: batterySaver ? batterySaverSquareSize : squareSize,
+    padding: batterySaver ? batterySaverPadding : padding,
+    strokeWidth: batterySaver ? batterySaverStrokeWidth : strokeWidth,
+    svgContainerWidth:
+        (batterySaver ? batterySaverSquareSize : squareSize) +
+        (batterySaver ? batterySaverPadding : padding) * 2 +
+        (batterySaver ? batterySaverStrokeWidth : strokeWidth) * 2,
+    svgContainerHeight: '100%',
+});
 
 /**
  * Draws a square with d3 which counts to 5
  */
-function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
+function drawSquare(
+    d3Container: D3Container,
+    value: number,
+    loopNumber = 0,
+    config = getVisualizationConfig(false),
+) {
     const coordinates = {
-        x: 0 + padding,
-        y: padding + loopNumber * squareSize + padding * loopNumber,
+        x: 0 + config.padding,
+        y: config.padding + loopNumber * config.squareSize + config.padding * loopNumber,
     };
 
     // Check the data value to determine which sides to paint and if diagonal line needed
@@ -29,10 +46,10 @@ function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
         d3Container
             .append('line')
             .attr('aria-label', 'unit line')
-            .attr('stroke-width', strokeWidth)
+            .attr('stroke-width', config.strokeWidth)
             .style('stroke', color)
             .attr('x1', coordinates.x)
-            .attr('y1', coordinates.y + squareSize)
+            .attr('y1', coordinates.y + config.squareSize)
             .attr('x2', coordinates.x)
             .attr('y2', coordinates.y);
     }
@@ -42,11 +59,11 @@ function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
         d3Container
             .append('line')
             .attr('aria-label', 'unit line')
-            .attr('stroke-width', strokeWidth)
+            .attr('stroke-width', config.strokeWidth)
             .style('stroke', color)
             .attr('x1', coordinates.x)
             .attr('y1', coordinates.y)
-            .attr('x2', coordinates.x + squareSize)
+            .attr('x2', coordinates.x + config.squareSize)
             .attr('y2', coordinates.y);
     }
 
@@ -55,12 +72,12 @@ function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
         d3Container
             .append('line')
             .attr('aria-label', 'unit line')
-            .attr('stroke-width', strokeWidth)
+            .attr('stroke-width', config.strokeWidth)
             .style('stroke', color)
-            .attr('x1', coordinates.x + squareSize)
+            .attr('x1', coordinates.x + config.squareSize)
             .attr('y1', coordinates.y)
-            .attr('x2', coordinates.x + squareSize)
-            .attr('y2', coordinates.y + squareSize);
+            .attr('x2', coordinates.x + config.squareSize)
+            .attr('y2', coordinates.y + config.squareSize);
     }
 
     if (value > 3) {
@@ -68,12 +85,12 @@ function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
         d3Container
             .append('line')
             .attr('aria-label', 'unit line')
-            .attr('stroke-width', strokeWidth)
+            .attr('stroke-width', config.strokeWidth)
             .style('stroke', color)
-            .attr('x1', coordinates.x + squareSize)
-            .attr('y1', coordinates.y + squareSize)
+            .attr('x1', coordinates.x + config.squareSize)
+            .attr('y1', coordinates.y + config.squareSize)
             .attr('x2', coordinates.x)
-            .attr('y2', coordinates.y + squareSize);
+            .attr('y2', coordinates.y + config.squareSize);
     }
 
     if (value > 4) {
@@ -81,26 +98,34 @@ function drawSquare(d3Container: D3Container, value: number, loopNumber = 0) {
         d3Container
             .append('line')
             .attr('aria-label', 'unit line')
-            .attr('stroke-width', strokeWidth)
+            .attr('stroke-width', config.strokeWidth)
             .style('stroke', color)
             .attr('x1', coordinates.x)
-            .attr('y1', coordinates.y + squareSize)
-            .attr('x2', coordinates.x + squareSize)
+            .attr('y1', coordinates.y + config.squareSize)
+            .attr('x2', coordinates.x + config.squareSize)
             .attr('y2', coordinates.y);
     }
 }
 
-const drawPoints = (ref: D3Container, points: number) => {
-    let currenTotal = points > 30 ? 15 : points > 15 ? points - 15 : points;
+const drawPoints = (ref: D3Container, points: number, batterySaver = false) => {
+    const config = getVisualizationConfig(batterySaver);
+    let currentTotal = points > 30 ? 15 : points > 15 ? points - 15 : points;
 
-    for (let loop = 0; currenTotal > 0; loop++) {
-        drawSquare(ref, currenTotal, loop);
-        currenTotal -= 5;
+    for (let loop = 0; currentTotal > 0; loop++) {
+        drawSquare(ref, currentTotal, loop, config);
+        currentTotal -= 5;
     }
 };
 
-const PointsVisualizer = ({ count }: { count: number }) => {
+interface PointsVisualizerProps {
+    count: number;
+    batterySaver?: boolean;
+}
+
+const PointsVisualizer = memo(({ count, batterySaver = false }: PointsVisualizerProps) => {
     const d3Ref = useRef<HTMLDivElement>(null);
+
+    const config = useMemo(() => getVisualizationConfig(batterySaver), [batterySaver]);
 
     useEffect(() => {
         if (!d3Ref.current) return;
@@ -110,15 +135,15 @@ const PointsVisualizer = ({ count }: { count: number }) => {
         if (svgContainer.selectAll('svg').empty()) {
             svgContainer
                 .append('svg')
-                .attr('width', svgContainerWidth)
-                .attr('height', svgContainerHeight);
+                .attr('width', config.svgContainerWidth)
+                .attr('height', config.svgContainerHeight);
         }
 
-        drawPoints(svgContainer.select('svg'), count);
+        drawPoints(svgContainer.select('svg'), count, batterySaver);
         return () => {
             svgContainer?.selectAll('svg').remove();
         };
-    }, [count]);
+    }, [count, batterySaver, config]);
 
     return (
         <div
@@ -127,6 +152,6 @@ const PointsVisualizer = ({ count }: { count: number }) => {
             className="flex h-full w-full items-center justify-center pt-3"
         ></div>
     );
-};
+});
 
 export default PointsVisualizer;

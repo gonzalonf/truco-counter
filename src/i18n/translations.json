@@ -14,6 +14,8 @@
         "goBack": "Go back",
         "playAgain": "Play again!",
         "sound": "Sound",
+        "batterySaver": "Battery Saver",
+        "autoBatterySaver": "Auto Battery Saver",
         "close": "close"
     },
     "es": {
@@ -31,6 +33,8 @@
         "goBack": "Volver",
         "playAgain": "Jugar de nuevo!",
         "sound": "Sonido",
+        "batterySaver": "Ahorro de Batería",
+        "autoBatterySaver": "Ahorro Automático",
         "close": "cerrar"
     }
 }

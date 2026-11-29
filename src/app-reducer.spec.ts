@@ -4,7 +4,10 @@ import reducer from './app-reducer';
 
 describe('App reducer', async () => {
     it('Should add new state object with added value assigned to payload when action type is "add"', () => {
-        const initData = { points: [{ us: 0, them: 0 }], settings: { sound: { on: true } } };
+        const initData = {
+            points: [{ us: 0, them: 0 }],
+            settings: { sound: { on: true }, batterySaver: { on: false, autoEnable: true } },
+        };
 
         let result = reducer(initData, { type: 'add', payload: 'us' });
 
@@ -21,7 +24,10 @@ describe('App reducer', async () => {
     });
 
     it('Should subtract new state object with added value assigned to payload when action type is "subtract"', () => {
-        const initData = { points: [{ us: 5, them: 2 }], settings: { sound: { on: true } } };
+        const initData = {
+            points: [{ us: 5, them: 2 }],
+            settings: { sound: { on: true }, batterySaver: { on: false, autoEnable: true } },
+        };
 
         let result = reducer(initData, { type: 'subtract', payload: 'us' });
 
@@ -38,7 +44,10 @@ describe('App reducer', async () => {
     });
 
     it('Should always set 0 to minimun value possible when subtracting from it"', () => {
-        const initData = { points: [{ us: 1, them: 0 }], settings: { sound: { on: true } } };
+        const initData = {
+            points: [{ us: 1, them: 0 }],
+            settings: { sound: { on: true }, batterySaver: { on: false, autoEnable: true } },
+        };
 
         let result = reducer(initData, { type: 'subtract', payload: 'us' });
 
@@ -55,7 +64,10 @@ describe('App reducer', async () => {
     });
 
     it('Should always set 30 to maximum value possible when adding"', () => {
-        const initData = { points: [{ us: 29, them: 30 }], settings: { sound: { on: true } } };
+        const initData = {
+            points: [{ us: 29, them: 30 }],
+            settings: { sound: { on: true }, batterySaver: { on: false, autoEnable: true } },
+        };
 
         let result = reducer(initData, { type: 'add', payload: 'us' });
 

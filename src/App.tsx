@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import './App.css';
 
 import ConfirmButtonWithModal from './components/ButtonModal';
@@ -10,20 +10,72 @@ import LanguageContext from './context/language';
 import useCachedReducer from './hooks/useCachedReducer';
 import reducer, { AppState, initialData } from './app-reducer';
 import ButtonModalCustom from './components/ButtonModaCustom';
+import { batteryManager } from './utils/battery-manager';
 
 import CustomSwitch from './components/Switch/Switch';
 
 function App() {
     const [appState, dispatch] = useCachedReducer<AppState>(reducer, initialData, 'appState', true);
+
+    // Ensure batterySaver settings exist (migration for existing cached data)
+    useEffect(() => {
+        if (!appState.settings.batterySaver) {
+            dispatch({ type: 'migrate-battery-saver' });
+        }
+    }, [appState.settings.batterySaver, dispatch]);
     const translations = useContext(LanguageContext);
     const currentPoints = appState.points[appState.points?.length - 1];
     const { settings } = appState;
 
+    // Defensive checks for batterySaver settings
+    const batterySaver = settings.batterySaver || { on: false, autoEnable: true };
+
     const [toggleCog, setToggleCog] = useState(false);
+
+    // Initialize battery manager and setup auto battery saver
+    useEffect(() => {
+        const initBatteryManager = async () => {
+            const isSupported = await batteryManager.init();
+            if (isSupported && batterySaver.autoEnable) {
+                // Check battery level and enable battery saver if needed
+                if (batteryManager.shouldEnableBatterySaver()) {
+                    dispatch({ type: 'toggle-battery-saver' });
+                }
+
+                // Listen for battery level changes
+                batteryManager.addListener((batteryInfo) => {
+                    if (batterySaver.autoEnable) {
+                        const shouldEnable = batteryInfo.level < 0.2 && !batteryInfo.charging;
+                        const isCurrentlyEnabled = batterySaver.on;
+
+                        if (shouldEnable !== isCurrentlyEnabled) {
+                            dispatch({ type: 'toggle-battery-saver' });
+                        }
+                    }
+                });
+            }
+        };
+
+        initBatteryManager();
+
+        return () => {
+            batteryManager.cleanup();
+        };
+    }, [dispatch, batterySaver.autoEnable, batterySaver.on]);
 
     return (
         <div className="flex h-screen items-center justify-center bg-emerald-950">
-            <main className="relative h-screen max-h-[915px] w-full max-w-md overflow-hidden bg-emerald-600 p-2 lg:max-h-[700px]">
+            <main
+                className="glass-emerald mobile-transition relative h-screen w-full max-w-md overflow-hidden p-2"
+                style={{
+                    height: '100vh',
+                    maxHeight: '100dvh',
+                    paddingTop: 'max(8px, env(safe-area-inset-top))',
+                    paddingLeft: 'max(8px, env(safe-area-inset-left))',
+                    paddingRight: 'max(8px, env(safe-area-inset-right))',
+                    paddingBottom: 'max(8px, env(safe-area-inset-bottom))',
+                }}
+            >
                 <h1 className="select-none bg-emerald-950 -tracking-widest text-white shadow-black drop-shadow-md">
                     {translations.title}
                 </h1>
@@ -31,12 +83,13 @@ function App() {
                     <div className="flex">
                         {/* <div className="select-none">lang: EN</div>
                         <div className="select-none">Game: 15</div> */}
-                        <div
-                            className="cursor-pointer select-none p-2 opacity-90 contrast-200 grayscale saturate-50"
+                        <button
+                            className="min-h-[44px] min-w-[44px] cursor-pointer select-none rounded-lg p-3 opacity-90 contrast-200 grayscale saturate-50 transition-all duration-150 hover:opacity-100 active:scale-95"
                             onClick={() => dispatch({ type: 'toggle-sound' })}
+                            aria-label={settings.sound.on ? 'Sound on' : 'Sound off'}
                         >
-                            {settings.sound.on ? '🔈' : '🔇'}
-                        </div>
+                            <span className="text-2xl">{settings.sound.on ? '🔈' : '🔇'}</span>
+                        </button>
                     </div>
                     <ButtonModalCustom
                         buttonContent={
@@ -45,8 +98,9 @@ function App() {
                                 onClick={() => setToggleCog(!toggleCog)}
                             >
                                 <span
-                                    className={`inline-block transform transition-all duration-500 ${toggleCog ? 'rotate-90' : 'rotate-0'
-                                        }`}
+                                    className={`inline-block transform transition-all duration-500 ${
+                                        toggleCog ? 'rotate-90' : 'rotate-0'
+                                    }`}
                                 >
                                     ⚙️
                                 </span>{' '}
@@ -60,18 +114,30 @@ function App() {
                             checked={settings.sound.on}
                             onChangeHandler={() => dispatch({ type: 'toggle-sound' })}
                         />
+                        <CustomSwitch
+                            label={translations.batterySaver}
+                            switchKey="batterySaverOn"
+                            checked={batterySaver.on}
+                            onChangeHandler={() => dispatch({ type: 'toggle-battery-saver' })}
+                        />
+                        <CustomSwitch
+                            label={translations.autoBatterySaver}
+                            switchKey="autoBatterySaverOn"
+                            checked={batterySaver.autoEnable}
+                            onChangeHandler={() => dispatch({ type: 'toggle-auto-battery-saver' })}
+                        />
                     </ButtonModalCustom>
                 </section>
                 <article className="m-auto grid max-w-md">
                     <div className="top-left border-b-2 border-r-2 border-white">
-                        <div className="card">
+                        <div className="card glass mobile-transition rounded-lg p-3">
                             <h2 className="select-none text-3xl font-bold text-green-100">
                                 {translations.us} {/* ✎ ✖ */}
                             </h2>
                         </div>
                     </div>
                     <div className="top-right border-b-2 border-white">
-                        <div className="card">
+                        <div className="card glass mobile-transition rounded-lg p-3">
                             <h2 className="select-none text-3xl font-bold text-green-100">
                                 {translations.them} {/* ✎ ✖ */}
                             </h2>
@@ -79,21 +145,29 @@ function App() {
                     </div>
                     <div className="mid-left border-r-2 border-white">
                         <GameStageIndicator points={currentPoints.us} />
-                        <div
-                            className="h-full cursor-pointer"
+                        <button
+                            className="h-full w-full cursor-pointer transition-transform duration-150 active:scale-95"
                             onClick={() => dispatch({ type: 'add', payload: 'us' })}
+                            aria-label={`Add point to ${translations.us}`}
                         >
-                            <PointsVisualizer count={currentPoints.us} />
-                        </div>
+                            <PointsVisualizer
+                                count={currentPoints.us}
+                                batterySaver={batterySaver.on}
+                            />
+                        </button>
                     </div>
                     <div className="mid-right">
                         <GameStageIndicator points={currentPoints.them} />
-                        <span
-                            className="cursor-pointer"
+                        <button
+                            className="h-full w-full cursor-pointer transition-transform duration-150 active:scale-95"
                             onClick={() => dispatch({ type: 'add', payload: 'them' })}
+                            aria-label={`Add point to ${translations.them}`}
                         >
-                            <PointsVisualizer count={currentPoints.them} />
-                        </span>
+                            <PointsVisualizer
+                                count={currentPoints.them}
+                                batterySaver={batterySaver.on}
+                            />
+                        </button>
                     </div>
                     <section className="bottom bottom-0 left-0 flex w-full flex-wrap content-center justify-center p-4">
                         <div className="mb-2 flex w-full justify-around pb-2">
@@ -115,7 +189,9 @@ function App() {
                         <ConfirmButtonWithModal
                             callback={() => dispatch({ type: 'reset', payload: '' })}
                         >
-                            <span className="select-none bg-black text-white">{translations.reset}</span>
+                            <span className="select-none bg-black text-white">
+                                {translations.reset}
+                            </span>
                         </ConfirmButtonWithModal>
                     </section>
                 </article>

@@ -33,6 +33,10 @@ export type AppState = {
         sound: {
             on: boolean;
         };
+        batterySaver: {
+            on: boolean;
+            autoEnable: boolean;
+        };
         // gameSize: 15 | 30;
         // labels: {
         //     us: string;
@@ -51,6 +55,7 @@ export const initialData: AppState = {
     ],
     settings: {
         sound: { on: true },
+        batterySaver: { on: false, autoEnable: true },
     },
 };
 
@@ -80,6 +85,15 @@ const reducer = (state: AppState, action: { type: string; payload?: string }) =>
             return newState;
         case 'toggle-sound':
             newState.settings.sound.on = !newState.settings.sound.on;
+            return newState;
+        case 'toggle-battery-saver':
+            newState.settings.batterySaver.on = !newState.settings.batterySaver.on;
+            return newState;
+        case 'toggle-auto-battery-saver':
+            newState.settings.batterySaver.autoEnable = !newState.settings.batterySaver.autoEnable;
+            return newState;
+        case 'migrate-battery-saver':
+            newState.settings.batterySaver = { on: false, autoEnable: true };
             return newState;
         default:
             return initialData;
