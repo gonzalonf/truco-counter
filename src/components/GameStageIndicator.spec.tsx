@@ -18,4 +18,13 @@ describe('GameStageIndicator', () => {
 
         expect(getByText('GOOD 15')).toBeTruthy();
     });
+
+    it('Should not render the 15-point marker for a 15-point game', () => {
+        const { queryByText } = render(() => (
+            <GameStageIndicator points={14} gameSize={15} />
+        ));
+
+        expect(queryByText('BAD 15')).toBeNull();
+        expect(queryByText('GOOD 15')).toBeNull();
+    });
 });

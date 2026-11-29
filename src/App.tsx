@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { FiRotateCcw, FiSettings, FiVolume2, FiVolumeX } from 'solid-icons/fi';
+import { IoTrophyOutline } from 'solid-icons/io';
 import './App.css';
 
 import ConfirmButtonWithModal from './components/ButtonModal';
@@ -20,12 +21,18 @@ function App() {
 
     const translations = useTranslations();
 
-    // Ensure batterySaver settings exist (migration for existing cached data)
+    // Ensure batterySaver and gameSize settings exist (migration for existing cached data)
     createEffect(
-        () => appState().settings.batterySaver,
-        (batterySaverSettings) => {
+        () => ({
+            batterySaver: appState().settings.batterySaver,
+            gameSize: appState().settings.gameSize,
+        }),
+        ({ batterySaver: batterySaverSettings, gameSize: gameSizeSetting }) => {
             if (!batterySaverSettings) {
                 dispatch({ type: 'migrate-battery-saver' });
+            }
+            if (!gameSizeSetting) {
+                dispatch({ type: 'migrate-game-size' });
             }
         },
     );
@@ -38,6 +45,8 @@ function App() {
     // Defensive checks for batterySaver settings
     const batterySaver = () =>
         appState().settings.batterySaver || { on: false, autoEnable: true };
+
+    const gameSize = () => appState().settings.gameSize ?? 30;
 
     const [toggleCog, setToggleCog] = createSignal(false);
 
@@ -112,6 +121,7 @@ function App() {
                         </button>
                     </div>
                     <ButtonModalCustom
+                        title={translations.settings}
                         buttonContent={
                             <div
                                 class="flex cursor-pointer select-none items-center gap-1 font-bold text-green-100"
@@ -128,6 +138,38 @@ function App() {
                             </div>
                         }
                     >
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="text-left text-sm font-semibold text-green-900">
+                                {translations.gameLength}
+                            </legend>
+                            <div class="flex gap-2">
+                                {[15, 30].map((size) => (
+                                    <label
+                                        class={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${
+                                            gameSize() === size
+                                                ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
+                                                : 'border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50'
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="gameSize"
+                                            value={size}
+                                            checked={gameSize() === size}
+                                            onChange={() =>
+                                                dispatch({
+                                                    type: 'set-game-size',
+                                                    payload: String(size),
+                                                })
+                                            }
+                                            class="accent-emerald-600"
+                                        />
+                                        {size}
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                        <div class="h-px w-full bg-emerald-200" />
                         <CustomSwitch
                             label={translations.sound}
                             switchKey="soundOn"
@@ -164,7 +206,7 @@ function App() {
                         </div>
                     </div>
                     <div class="mid-left border-r-2 border-white">
-                        <GameStageIndicator points={currentPoints().us} />
+                        <GameStageIndicator points={currentPoints().us} gameSize={gameSize()} />
                         <button
                             class="h-full w-full cursor-pointer"
                             onClick={() => dispatch({ type: 'add', payload: 'us' })}
@@ -177,7 +219,7 @@ function App() {
                         </button>
                     </div>
                     <div class="mid-right">
-                        <GameStageIndicator points={currentPoints().them} />
+                        <GameStageIndicator points={currentPoints().them} gameSize={gameSize()} />
                         <button
                             class="h-full w-full cursor-pointer"
                             onClick={() => dispatch({ type: 'add', payload: 'them' })}
@@ -216,13 +258,16 @@ function App() {
                         </ConfirmButtonWithModal>
                     </section>
                 </article>
-                <Show when={currentPoints().us >= 30 || currentPoints().them >= 30}>
+                <Show when={currentPoints().us >= gameSize() || currentPoints().them >= gameSize()}>
                     <div class="fixed left-0 top-0 flex h-full w-full items-center justify-center bg-zinc-500/[.6]">
-                        <section class="flex h-52 w-64 max-w-[90vw] select-none flex-col items-center justify-center rounded-xl bg-white text-black shadow-xl">
-                            🏆{' '}
-                            {currentPoints().us >= 30
-                                ? translations.youWinMsg
-                                : translations.theyWinMsg}
+                        <section class="dialog-surface flex w-64 max-w-[90vw] select-none flex-col items-center justify-center gap-2 rounded-xl p-4 text-green-900 shadow-xl">
+                            <h3 class="text-lg font-bold">{translations.gameOver}</h3>
+                            <div class="flex flex-col items-center gap-1 text-base font-semibold">
+                                <IoTrophyOutline size={32} color="#f59e0b" />
+                                {currentPoints().us >= gameSize()
+                                    ? translations.youWinMsg
+                                    : translations.theyWinMsg}
+                            </div>
                             <button
                                 class="mt-2 select-none bg-red-200 text-black"
                                 onClick={() => dispatch({ type: 'back', payload: '' })}

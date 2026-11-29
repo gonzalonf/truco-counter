@@ -15,6 +15,8 @@ const playSound = (sound: 'us' | 'them' | 'subtract' /* volume = 1 */) => {
     currentSound.play();
 };
 
+export type GameSize = 15 | 30;
+
 export type CounterState = {
     us: number;
     them: number;
@@ -37,7 +39,7 @@ export type AppState = {
             on: boolean;
             autoEnable: boolean;
         };
-        // gameSize: 15 | 30;
+        gameSize: GameSize;
         // labels: {
         //     us: string;
         //     them: string;
@@ -56,11 +58,13 @@ export const initialData: AppState = {
     settings: {
         sound: { on: true },
         batterySaver: { on: false, autoEnable: true },
+        gameSize: 30,
     },
 };
 
 const reducer = (state: AppState, action: { type: string; payload?: string }) => {
     const { points } = state;
+    const gameSize = state.settings.gameSize ?? 30;
     const user: 'us' | 'them' = action.payload === 'us' ? 'us' : 'them';
     const lastPoints: CounterState = window.structuredClone(points[points.length - 1]);
     const currentPointsUser = lastPoints[user];
@@ -68,7 +72,8 @@ const reducer = (state: AppState, action: { type: string; payload?: string }) =>
 
     switch (action.type) {
         case 'add':
-            lastPoints[user] = currentPointsUser >= 30 ? currentPointsUser : currentPointsUser + 1;
+            lastPoints[user] =
+                currentPointsUser >= gameSize ? currentPointsUser : currentPointsUser + 1;
             newState.points = [...points, lastPoints];
             if (state.settings.sound.on) playSound(user);
             return newState;
@@ -94,6 +99,15 @@ const reducer = (state: AppState, action: { type: string; payload?: string }) =>
             return newState;
         case 'migrate-battery-saver':
             newState.settings.batterySaver = { on: false, autoEnable: true };
+            return newState;
+        case 'set-game-size':
+            newState.settings.gameSize = action.payload === '15' ? 15 : 30;
+            newState.points = initialPoints;
+            return newState;
+        case 'migrate-game-size':
+            if (!newState.settings.gameSize) {
+                newState.settings.gameSize = 30;
+            }
             return newState;
         default:
             return initialData;
