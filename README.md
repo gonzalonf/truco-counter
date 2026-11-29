@@ -14,7 +14,8 @@ This is a working app, but intended as a POC to practice:
 -   PWA
 -   D3
 -   Tailwind
--   React Testing Library
+-   SolidJS 2
+-   Solid Testing Library
 
 <!--
 TODO:

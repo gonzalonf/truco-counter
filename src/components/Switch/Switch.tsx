@@ -1,33 +1,21 @@
 import styles from './Switch.module.css';
 
-/* 
-TODO: 
-add testing
-check correct a11y and usability (DX) for forms
-
-*/
-
-const Switch = ({
-    switchKey,
-    label,
-    checked,
-    onChangeHandler,
-}: {
+const Switch = (props: {
     switchKey?: string;
     label: string;
     checked: boolean;
     onChangeHandler: () => void;
 }) => {
     return (
-        <label className={styles.switch} role="switch" id={switchKey}>
-            {label}
+        <label class={styles.switch} role="switch" id={props.switchKey}>
+            {props.label}
             <input
-                className={styles.checkbox}
+                class={styles.checkbox}
                 type="checkbox"
-                checked={checked}
-                onChange={onChangeHandler}
+                checked={props.checked}
+                onChange={props.onChangeHandler}
             />
-            <div className={styles.slider}></div>
+            <div class={styles.slider}></div>
         </label>
     );
 };

@@ -1,14 +1,15 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
+import { render } from '@solidjs/web';
+
+import App from './App.tsx';
 import './utils/screen-lock.ts';
 import './index.css';
 import { LanguageProvider } from './context/language.tsx';
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-    <React.StrictMode>
+render(
+    () => (
         <LanguageProvider>
             <App />
         </LanguageProvider>
-    </React.StrictMode>,
+    ),
+    document.getElementById('root') as HTMLElement,
 );

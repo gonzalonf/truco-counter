@@ -1,20 +1,11 @@
-import react from '@vitejs/plugin-react';
+import solid from '@solidjs/vite-plugin';
 import { VitePWA } from 'vite-plugin-pwa';
-import { defineConfig } from 'vite';
-
-import type { UserConfig as VitestUserConfigInterface } from 'vitest/config';
-
-const vitestConfig: VitestUserConfigInterface = {
-    test: {
-        environment: 'jsdom',
-        globals: true,
-    },
-};
+import { defineConfig } from 'vitest/config';
 
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [
-        react(),
+        solid(),
         VitePWA({
             registerType: 'autoUpdate',
             devOptions: {
@@ -56,7 +47,17 @@ export default defineConfig({
             },
         }),
     ],
-    test: vitestConfig.test,
+
+    test: {
+        environment: 'jsdom',
+        globals: true,
+        setupFiles: ['./src/test-setup.ts'],
+        environmentOptions: {
+            jsdom: {
+                url: 'http://localhost/',
+            },
+        },
+    },
 
     server: {
         host: 'localhost',

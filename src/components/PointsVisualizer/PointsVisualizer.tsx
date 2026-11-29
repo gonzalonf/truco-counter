@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, memo } from 'react';
+import { createEffect, createMemo } from 'solid-js';
 import * as d3 from 'd3';
 
 type D3Container = d3.Selection<HTMLDivElement, unknown, null, undefined>;
@@ -122,36 +122,42 @@ interface PointsVisualizerProps {
     batterySaver?: boolean;
 }
 
-const PointsVisualizer = memo(({ count, batterySaver = false }: PointsVisualizerProps) => {
-    const d3Ref = useRef<HTMLDivElement>(null);
+const PointsVisualizer = (props: PointsVisualizerProps) => {
+    let d3Ref!: HTMLDivElement;
 
-    const config = useMemo(() => getVisualizationConfig(batterySaver), [batterySaver]);
+    const config = createMemo(() => getVisualizationConfig(props.batterySaver ?? false));
 
-    useEffect(() => {
-        if (!d3Ref.current) return;
+    createEffect(
+        () => ({
+            count: props.count,
+            batterySaver: props.batterySaver ?? false,
+            config: config(),
+        }),
+        ({ count, batterySaver, config }) => {
+            const svgContainer: D3Container = d3.select(d3Ref);
 
-        const svgContainer: D3Container = d3.select(d3Ref.current);
+            if (svgContainer.selectAll('svg').empty()) {
+                svgContainer
+                    .append('svg')
+                    .attr('width', config.svgContainerWidth)
+                    .attr('height', config.svgContainerHeight);
+            }
 
-        if (svgContainer.selectAll('svg').empty()) {
-            svgContainer
-                .append('svg')
-                .attr('width', config.svgContainerWidth)
-                .attr('height', config.svgContainerHeight);
-        }
+            drawPoints(svgContainer.select('svg'), count, batterySaver);
 
-        drawPoints(svgContainer.select('svg'), count, batterySaver);
-        return () => {
-            svgContainer?.selectAll('svg').remove();
-        };
-    }, [count, batterySaver, config]);
+            return () => {
+                svgContainer.selectAll('svg').remove();
+            };
+        },
+    );
 
     return (
         <div
             ref={d3Ref}
             aria-label="Points graphical visualizer container"
-            className="flex h-full w-full items-center justify-center pt-3"
+            class="flex h-full w-full items-center justify-center pt-3"
         ></div>
     );
-});
+};
 
 export default PointsVisualizer;
