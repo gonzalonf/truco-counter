@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { FiRotateCcw, FiSettings, FiVolume2, FiVolumeX } from 'solid-icons/fi';
 import './App.css';
 
 import ConfirmButtonWithModal from './components/ButtonModal';
@@ -96,30 +97,33 @@ function App() {
                         {/* <div class="select-none">lang: EN</div>
                         <div class="select-none">Game: 15</div> */}
                         <button
-                            class="min-h-[44px] min-w-[44px] cursor-pointer select-none rounded-lg p-3 opacity-90 contrast-200 grayscale saturate-50 transition-all duration-150 hover:opacity-100 active:scale-95"
+                            class="flex min-h-[44px] min-w-[44px] cursor-pointer select-none items-center justify-center rounded-lg border-none bg-transparent p-2 font-bold text-green-100 transition-all duration-150 hover:bg-transparent hover:text-white active:scale-95"
                             onClick={() => dispatch({ type: 'toggle-sound' })}
                             aria-label={
                                 appState().settings.sound.on ? 'Sound on' : 'Sound off'
                             }
                         >
-                            <span class="text-2xl">
-                                {appState().settings.sound.on ? '🔈' : '🔇'}
-                            </span>
+                            <Show
+                                when={appState().settings.sound.on}
+                                fallback={<FiVolumeX size={24} />}
+                            >
+                                <FiVolume2 size={24} />
+                            </Show>
                         </button>
                     </div>
                     <ButtonModalCustom
                         buttonContent={
                             <div
-                                class="cursor-pointer select-none font-bold text-black brightness-3 hue-rotate-90 sepia"
+                                class="flex cursor-pointer select-none items-center gap-1 font-bold text-green-100"
                                 onClick={() => setToggleCog(!toggleCog())}
                             >
                                 <span
-                                    class={`inline-block transform transition-all duration-500 ${
+                                    class={`inline-flex transform transition-all duration-500 ${
                                         toggleCog() ? 'rotate-90' : 'rotate-0'
                                     }`}
                                 >
-                                    ⚙️
-                                </span>{' '}
+                                    <FiSettings size={20} />
+                                </span>
                                 Settings
                             </div>
                         }
@@ -162,7 +166,7 @@ function App() {
                     <div class="mid-left border-r-2 border-white">
                         <GameStageIndicator points={currentPoints().us} />
                         <button
-                            class="h-full w-full cursor-pointer transition-transform duration-150 active:scale-95"
+                            class="h-full w-full cursor-pointer"
                             onClick={() => dispatch({ type: 'add', payload: 'us' })}
                             aria-label={`Add point to ${translations.us}`}
                         >
@@ -175,7 +179,7 @@ function App() {
                     <div class="mid-right">
                         <GameStageIndicator points={currentPoints().them} />
                         <button
-                            class="h-full w-full cursor-pointer transition-transform duration-150 active:scale-95"
+                            class="h-full w-full cursor-pointer"
                             onClick={() => dispatch({ type: 'add', payload: 'them' })}
                             aria-label={`Add point to ${translations.them}`}
                         >
@@ -186,7 +190,7 @@ function App() {
                         </button>
                     </div>
                     <section class="bottom bottom-0 left-0 flex w-full flex-wrap content-center justify-center p-4">
-                        <div class="mb-2 flex w-full justify-around pb-2">
+                        <div class="mb-2 flex w-full flex-wrap justify-around gap-2 pb-2">
                             <Controls
                                 ariaLabel="Our points controller"
                                 count={currentPoints().us}
@@ -205,7 +209,8 @@ function App() {
                         <ConfirmButtonWithModal
                             callback={() => dispatch({ type: 'reset', payload: '' })}
                         >
-                            <span class="select-none bg-black text-white">
+                            <span class="inline-flex select-none items-center gap-1.5 bg-black text-white">
+                                <FiRotateCcw size={16} />
                                 {translations.reset}
                             </span>
                         </ConfirmButtonWithModal>
@@ -213,7 +218,7 @@ function App() {
                 </article>
                 <Show when={currentPoints().us >= 30 || currentPoints().them >= 30}>
                     <div class="fixed left-0 top-0 flex h-full w-full items-center justify-center bg-zinc-500/[.6]">
-                        <section class="flex h-52 w-52 select-none flex-col items-center justify-center bg-white text-black">
+                        <section class="flex h-52 w-64 max-w-[90vw] select-none flex-col items-center justify-center rounded-xl bg-white text-black shadow-xl">
                             🏆{' '}
                             {currentPoints().us >= 30
                                 ? translations.youWinMsg

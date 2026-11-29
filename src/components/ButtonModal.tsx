@@ -19,7 +19,7 @@ const ConfirmButtonWithModal = (props: { callback: MyCallback; children: JSX.Ele
             <button onClick={() => setIsOpen(true)}>{props.children}</button>
             <Show when={isOpen()}>
                 <div class="fixed left-0 top-0 flex h-full w-full items-center justify-center bg-zinc-500/[.6]">
-                    <section class="flex h-32 w-52 flex-col items-center justify-center bg-white">
+                    <section class="flex w-64 max-w-[90vw] flex-col items-center justify-center gap-3 rounded-xl bg-white p-4 shadow-xl">
                         <section class="mb-2 select-none text-black">
                             {translations.resetPrompt}
                         </section>

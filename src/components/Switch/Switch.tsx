@@ -7,7 +7,7 @@ const Switch = (props: {
     onChangeHandler: () => void;
 }) => {
     return (
-        <label class={styles.switch} role="switch" id={props.switchKey}>
+        <label class={`${styles.switch} w-full justify-between gap-3`} role="switch" id={props.switchKey}>
             {props.label}
             <input
                 class={styles.checkbox}

@@ -14,6 +14,9 @@ importers:
       d3:
         specifier: ^7.8.5
         version: 7.8.5
+      solid-icons:
+        specifier: 2.0.0
+        version: 2.0.0(solid-js@2.0.4)
       solid-js:
         specifier: ^2.0.0
         version: 2.0.4
@@ -3412,6 +3415,11 @@ packages:
   smob@1.6.2:
     resolution: {integrity: sha512-RQsvleCbF8cVHEv+xuDGaA4pOizFqJ0GgjtMSRo6oP8pnN7WsigHgVGey6aILRBKv4W2YOMHLqbKdnB6hpB9fw==}
     engines: {node: '>=20.0.0'}
+
+  solid-icons@2.0.0:
+    resolution: {integrity: sha512-18EVoC5hM3aC9FJ/5H+3DTymRNiRjpMYbbdgok4G+L3/aWTyWZ4IoKcOfF3Um4v0I0CdnlI2t4lP8hqU6ENS+Q==}
+    peerDependencies:
+      solid-js: '>=1.7.0 || ^2.0.0'
 
   solid-js@2.0.4:
     resolution: {integrity: sha512-RaBVDtzYGgQEAcMa9QgyT8UdzOayFgXJ1w1/f8vz7aoeF5tQDZwrHLfM1PDTIuprb8RdMWFGZwwyKCXtXEUX0w==}
@@ -7413,6 +7421,10 @@ snapshots:
   signal-exit@4.1.0: {}
 
   smob@1.6.2: {}
+
+  solid-icons@2.0.0(solid-js@2.0.4):
+    dependencies:
+      solid-js: 2.0.4
 
   solid-js@2.0.4:
     dependencies:
